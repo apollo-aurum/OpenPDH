@@ -11,7 +11,9 @@ import { createConfig, updateConfig, getConfig, deleteConfig, listConfigs, loadP
 import type { PaymentOrderFieldMappings } from '../lib/configStore';
 import { useFiles, fileKey } from '../lib/fileStore';
 import { createUuid } from '../lib/uuid';
+import { updateAreaGeometry, type AreaGeometryField } from '../lib/areaGeometry';
 import { colors, statusDotStyle } from '../lib/styles';
+import { AreaGeometryEditor } from './AreaGeometryEditor';
 
 interface Props {
   editConfigId: string | null;
@@ -220,6 +222,26 @@ export function ConfigureFlow({ editConfigId, cloneFromConfigId, returnToRead, o
 
   const handleKeyChange = useCallback((id: string, key: string) => {
     setRects(prev => prev.map(r => (r.id === id ? { ...r, key } : r)));
+  }, []);
+
+  const handleGeometryChange = useCallback((id: string, field: AreaGeometryField, value: number) => {
+    setRects(prev => prev.map(rect => {
+      if (rect.id !== id) return rect;
+
+      const geometry = updateAreaGeometry(rect, field, value);
+      const updated = { ...rect, ...geometry };
+      if (field === 'x' && rect.anchorKeyword) {
+        updated.anchorOffsetX = (rect.anchorOffsetX ?? 0) + updated.x - rect.x;
+      } else if (field === 'y' && rect.anchorKeyword) {
+        updated.anchorOffsetY = (rect.anchorOffsetY ?? 0) + updated.y - rect.y;
+      }
+
+      const pageInfo = pagesCacheRef.current.get(rect.page);
+      return {
+        ...updated,
+        previewText: pageInfo ? extractTextFromArea(pageInfo, updated) : rect.previewText,
+      };
+    }));
   }, []);
 
   const handleDeleteRect = useCallback((id: string) => {
@@ -526,6 +548,12 @@ export function ConfigureFlow({ editConfigId, cloneFromConfigId, returnToRead, o
                       </ActionIcon>
                     </Tooltip>
                   </Group>
+                  {selectedRectId === r.id && (
+                    <AreaGeometryEditor
+                      rect={r}
+                      onChange={(field, value) => handleGeometryChange(r.id, field, value)}
+                    />
+                  )}
                   <Text size="xs" c="dimmed">Page {r.page}</Text>
                   {r.previewText !== undefined && (
                     <Code block mt={4} style={{ fontSize: 11, maxHeight: 60, overflow: 'auto' }}>
