@@ -42,6 +42,7 @@ Serves the app via nginx on port 8080.
 | `npm run dev` | Start Vite dev server |
 | `npm run build` | TypeScript check + production build |
 | `npm run lint` | Run ESLint |
+| `npm test` | Run UUID generation tests |
 | `npm run preview` | Preview production build locally |
 
 ## How Extraction Works

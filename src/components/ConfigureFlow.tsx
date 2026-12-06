@@ -10,6 +10,7 @@ import { extractSinglePageInfo, extractTextFromArea, extractFromAreas, loadPdfDo
 import { createConfig, updateConfig, getConfig, deleteConfig, listConfigs, loadPayerDetails, savePayerDetails } from '../lib/configStore';
 import type { PaymentOrderFieldMappings } from '../lib/configStore';
 import { useFiles, fileKey } from '../lib/fileStore';
+import { createUuid } from '../lib/uuid';
 import { colors, statusDotStyle } from '../lib/styles';
 
 interface Props {
@@ -79,7 +80,7 @@ export function ConfigureFlow({ editConfigId, cloneFromConfigId, returnToRead, o
       if (config) {
         setIdentifier(cloneFromConfigId ? `${config.identifier} (copy)` : config.identifier);
         const loadedRects = config.areas.map(a => ({
-          id: crypto.randomUUID(),
+          id: createUuid(),
           key: a.key,
           page: a.page,
           x: a.x,
@@ -197,7 +198,7 @@ export function ConfigureFlow({ editConfigId, cloneFromConfigId, returnToRead, o
 
   const handleRectDrawn = useCallback(
     (rect: Omit<Rect, 'id' | 'key' | 'previewText'>) => {
-      const id = crypto.randomUUID();
+      const id = createUuid();
       const cachedPage = pagesCacheRef.current.get(rect.page);
       const previewText = cachedPage
         ? extractTextFromArea(cachedPage, rect)

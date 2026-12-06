@@ -1,3 +1,5 @@
+import { createUuid } from './uuid';
+
 export interface Area {
   key: string;
   page: number;
@@ -63,7 +65,7 @@ export function createConfig(identifier: string, areas: Area[], paymentOrder?: P
   if (configs.some(c => c.identifier === identifier)) {
     throw new Error('A configuration with this identifier already exists');
   }
-  const config: Config = { id: crypto.randomUUID(), identifier, areas, paymentOrder };
+  const config: Config = { id: createUuid(), identifier, areas, paymentOrder };
   configs.push(config);
   saveAll(configs);
   return config;
@@ -150,7 +152,7 @@ export function importConfigs(items: ImportItem[]): number {
       existing.areas = item.areas;
       existing.paymentOrder = item.paymentOrder;
     } else {
-      configs.push({ id: crypto.randomUUID(), identifier: item.identifier, areas: item.areas, paymentOrder: item.paymentOrder });
+      configs.push({ id: createUuid(), identifier: item.identifier, areas: item.areas, paymentOrder: item.paymentOrder });
     }
   }
 

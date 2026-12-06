@@ -10,6 +10,7 @@ import { downloadJSON, downloadXML, downloadCSV, buildCsv, sanitizeFilename } fr
 import { generatePain001, generatePain001Multi, parseDateToYMD } from '../lib/painXmlGenerator';
 import type { Pain001Transaction } from '../lib/painXmlGenerator';
 import { useFiles, fileKey } from '../lib/fileStore';
+import { createUuid } from '../lib/uuid';
 import { colors, statusDotStyle, stickyColumnStyle } from '../lib/styles';
 import { PdfViewer } from './PdfViewer';
 import type { Rect } from './PdfViewer';
@@ -48,7 +49,7 @@ export function ReadFlow({ initialConfigId, onEditTemplate, onCloneEditTemplate 
     const config = getConfig(selectedConfigId);
     if (!config) return [];
     return config.areas.map(a => ({
-      id: crypto.randomUUID(),
+      id: createUuid(),
       key: a.key,
       page: a.page,
       x: a.x,
